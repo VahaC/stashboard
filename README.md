@@ -13,6 +13,8 @@ Beyond the dashboard, Stashboard doubles as a **lightweight Docker manager**: a 
 
 Built as **ASP.NET Core 10 Web API + React SPA**, deployed as a **single Docker image** with SQLite — no separate database container, no migrator sidecar.
 
+Background, screenshots and a full walkthrough are in the blog post: [Stashboard: The Ultimate Self-Hosted Homelab Service Dashboard with Browser SSH Terminal](https://vahac.com/blogs/stashboard-self-hosted-homelab-service-dashboard/?utm_source=github).
+
 ---
 
 ## Stack
