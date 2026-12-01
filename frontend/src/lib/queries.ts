@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import { accountApi } from './account-api'
 import { settingsApi } from './settings-api'
@@ -321,11 +321,12 @@ export const useDeleteStatusPage = () => {
 
 /** Lists all of the current user's Docker connections. Powers the assignment
  *  dropdown on services and the management UI. */
-export const useDockerConnections = () =>
+export const useDockerConnections = (enabled = true) =>
   useQuery({
     queryKey: qk.dockerConnections,
     queryFn: async (): Promise<DockerConnection[]> =>
       (await api.get<DockerConnection[]>('/api/docker/connections')).data,
+    enabled,
   })
 
 export const useDockerConnection = (id: string | null) =>
@@ -903,6 +904,23 @@ export const useDockerInstanceContainers = (connectionId: string | null) =>
         `/api/docker/connections/${connectionId}/instance/containers`)).data,
     refetchInterval: 10_000,
     staleTime: 5_000,
+  })
+
+/** V10.7 — containers across every connection at once, for the command
+ *  palette's cross-host search. Shares its query key with
+ *  `useDockerInstanceContainers` above, so visiting the Docker page and
+ *  opening the palette don't double-fetch the same host. `enabled` gates the
+ *  whole fan-out so the palette only fetches once it's actually been opened. */
+export const useDockerAllInstanceContainers = (connections: DockerConnection[], enabled: boolean) =>
+  useQueries({
+    queries: connections.map((c) => ({
+      queryKey: qk.dockerInstanceContainers(c.id),
+      queryFn: async (): Promise<DockerContainerCard[]> =>
+        (await api.get<DockerContainerCard[]>(
+          `/api/docker/connections/${c.id}/instance/containers`)).data,
+      enabled,
+      staleTime: 5_000,
+    })),
   })
 
 /** V3.5 — instance-scoped Inspect query. Mirrors `useDockerWatchInspect`

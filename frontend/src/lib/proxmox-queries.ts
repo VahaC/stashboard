@@ -680,13 +680,14 @@ export const useMoveProxmoxQemuDisk = (connectionId: string, vmId: number) => {
   })
 }
 
-export const useProxmoxConnections = () =>
+export const useProxmoxConnections = (enabled = true) =>
   useQuery({
     queryKey: proxmoxQk.connections,
     queryFn: async (): Promise<ProxmoxConnection[]> =>
       (await api.get<ProxmoxConnection[]>('/api/proxmox/connections')).data,
     // Refresh so the cards reflect the background scan without a manual reload.
     refetchInterval: 30_000,
+    enabled,
   })
 
 export const useCreateProxmoxConnection = () => {

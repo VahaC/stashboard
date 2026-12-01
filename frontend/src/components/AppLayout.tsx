@@ -2,28 +2,24 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
+import { CommandPalette } from '@/components/CommandPalette'
 import { useAuthStore } from '@/lib/auth-store'
+import { useCommandPaletteStore } from '@/lib/command-palette-store'
+import { mainNavItems } from '@/lib/nav-items'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useWhatsNew } from '@/lib/use-whats-new'
 import { WhatsNewModal } from '@/components/WhatsNewModal'
 import logo from '@/assets/logo.svg'
-import { LayoutGrid, FolderTree, LogOut, Menu, X, Container, Settings, ScrollText, Server, BookOpen, Sparkles } from 'lucide-react'
+import { LogOut, Menu, X, Settings, BookOpen, Sparkles, Search } from 'lucide-react'
 import '@/styles/app-layout.css'
-
-const mainNavItems = [
-  { to: '/', label: 'Services', icon: LayoutGrid, end: true },
-  { to: '/docker', label: 'Docker', icon: Container, end: false },
-  { to: '/proxmox', label: 'Proxmox', icon: Server, end: false },
-  { to: '/categories', label: 'Categories', icon: FolderTree, end: false },
-  { to: '/audit', label: 'Audit', icon: ScrollText, end: false },
-]
 
 export function AppLayout() {
   const nav = useNavigate()
   const { user, refreshToken, clear } = useAuthStore()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const whatsNew = useWhatsNew()
+  const openPalette = useCommandPaletteStore((s) => s.setOpen)
 
   const logout = async () => {
     try {
@@ -62,6 +58,15 @@ export function AppLayout() {
             <X className="h-4 w-4" />
           </Button>
         </div>
+        <button
+          type="button"
+          className="app-search-trigger"
+          onClick={() => { openPalette(true); closeSidebar() }}
+        >
+          <Search className="h-3.5 w-3.5" />
+          <span>Search…</span>
+          <kbd className="app-search-kbd">Ctrl K</kbd>
+        </button>
         <nav className="app-sidebar-nav">
           {mainNavItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
@@ -127,6 +132,15 @@ export function AppLayout() {
           </Button>
           <img src={logo} alt="" className="h-5 w-5" />
           <span className="app-mobile-title">Stashboard</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto"
+            aria-label="Search"
+            onClick={() => openPalette(true)}
+          >
+            <Search className="h-4 w-4" />
+          </Button>
         </header>
         <main className="app-content">
           <Outlet />
@@ -134,6 +148,7 @@ export function AppLayout() {
       </div>
 
       <WhatsNewModal open={whatsNew.open} onOpenChange={whatsNew.setOpen} />
+      <CommandPalette />
     </div>
   )
 }

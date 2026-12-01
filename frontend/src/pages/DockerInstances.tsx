@@ -194,6 +194,7 @@ export function DockerInstances() {
   const [composeModal, setComposeModal] = useState<ComposeModalState | null>(null)
   const [newProjectModal, setNewProjectModal] = useState<NewProjectModalState | null>(null)
   const [handledDeepLink, setHandledDeepLink] = useState<string | null>(null)
+  const [handledComposeDeepLink, setHandledComposeDeepLink] = useState<string | null>(null)
 
   const [layout, dockRef] = usePackLayout(prefs.density)
 
@@ -299,6 +300,52 @@ export function DockerInstances() {
     connections.data, connections.isLoading,
     deepLinkConnectionId, deepLinkContainer, deepLinkContainers.data,
     deepLinkContainers.isLoading, deepLinkKey, handledDeepLink, modal,
+    searchParams, setSearchParams,
+  ])
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  // ── Deep-link: open the Compose project modal when ?connection=…&project=… ─
+  // V10.7 — same shape as the container deep-link above, so palette results for
+  // a Compose project deep-link straight into its modal too. Reuses
+  // `deepLinkContainers` (same connectionId) rather than a second query.
+  const deepLinkProject = searchParams.get('project')
+  const deepLinkProjectKey = deepLinkConnectionId && deepLinkProject
+    ? `${deepLinkConnectionId}::${deepLinkProject}`
+    : null
+
+  /* eslint-disable react-hooks/set-state-in-effect -- syncing UI state from the URL deep link (external system) */
+  useEffect(() => {
+    if (!deepLinkProjectKey) return
+    if (deepLinkProjectKey === handledComposeDeepLink) return
+    if (composeModal) return
+    if (connections.isLoading || deepLinkContainers.isLoading) return
+
+    const connectionId = deepLinkConnectionId
+    if (!connectionId || !deepLinkProject) {
+      setHandledComposeDeepLink(deepLinkProjectKey)
+      return
+    }
+    const hasConnection = (connections.data ?? []).some((c) => c.id === connectionId)
+    if (!hasConnection) {
+      setHandledComposeDeepLink(deepLinkProjectKey)
+      return
+    }
+    const hasProject = (deepLinkContainers.data ?? [])
+      .some((card) => card.composeProject?.trim() === deepLinkProject)
+    if (!hasProject) {
+      setHandledComposeDeepLink(deepLinkProjectKey)
+      return
+    }
+    setActiveHost(connectionId)
+    setComposeModal({ connectionId, project: deepLinkProject })
+    setHandledComposeDeepLink(deepLinkProjectKey)
+    const next = new URLSearchParams(searchParams)
+    next.delete('project')
+    setSearchParams(next, { replace: true })
+  }, [
+    connections.data, connections.isLoading, composeModal,
+    deepLinkConnectionId, deepLinkProject, deepLinkContainers.data,
+    deepLinkContainers.isLoading, deepLinkProjectKey, handledComposeDeepLink,
     searchParams, setSearchParams,
   ])
   /* eslint-enable react-hooks/set-state-in-effect */

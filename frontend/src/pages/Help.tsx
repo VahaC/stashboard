@@ -1,15 +1,9 @@
 ﻿import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Server, KeyRound, Container, ShieldCheck, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { helpNavItems } from '@/lib/help-nav-items'
 import '@/styles/settings-page.css'
-
-const helpNavItems = [
-  { to: '/help/proxmox-api', label: 'Proxmox · API token', icon: KeyRound },
-  { to: '/help/proxmox-ssh', label: 'Proxmox · SSH key', icon: Server },
-  { to: '/help/docker-ssh', label: 'Docker · SSH tunnel', icon: Container },
-  { to: '/help/docker-tls', label: 'Docker · TCP + TLS', icon: ShieldCheck },
-]
 
 export function Help() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)

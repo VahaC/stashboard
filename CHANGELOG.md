@@ -5,6 +5,32 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 [semantic versioning](https://semver.org/) — released as Docker image tags
 `vahac/stashboard:X.Y.Z` (see [PUBLISHING.md](./PUBLISHING.md)).
 
+## [10.7.0] — 2026-07-05
+
+### Added
+- **Command palette & global search (V10.7).** `Ctrl`/`⌘` + `K` from anywhere (or the new **Search…**
+  box at the top of the sidebar / a search icon in the mobile header) opens a fuzzy-search palette
+  covering **services**, **Docker containers** (across every connection), **Compose projects**, and
+  **Proxmox guests**, plus a fixed list of **navigation actions** (every page, including each
+  Settings and Help sub-page). Results are grouped by type in a fixed order (Services → Docker
+  containers → Compose projects → Proxmox guests → Navigation), ranked prefix-match first, then
+  substring, then a secondary field (URL / image / VMID), capped at 5 per entity group; the
+  navigation group is uncapped. Selecting a result deep-links straight into the same modal its own
+  page would open.
+  - The Compose project modal (`ComposeProjectModal`) gained URL deep-link support
+    (`?connection=…&project=…` on `/docker`), mirroring the existing container deep-link, so the
+    palette can jump to it directly.
+  - Needs **no new backend surface**: reuses the existing `services` / Docker-connections /
+    Proxmox-connections queries every other page already calls. Docker/Proxmox connections and
+    per-connection container lists are fetched lazily, the first time the palette is opened in a
+    session, rather than eagerly on every page load (`useDockerConnections` / `useProxmoxConnections`
+    gained an optional `enabled` param for this).
+  - The shortcut is ignored while another modal is already open, and always calls
+    `preventDefault()` so it doesn't fall through to the browser's own `Ctrl`/`⌘`+`K` address-bar
+    shortcut.
+  - **Out of scope:** server-side full-text search, searching inside logs/audit history, and any
+    mutating action (start/stop a container) from the palette — navigation and search only.
+
 ## [10.6.0] — 2026-07-02
 
 ### Added

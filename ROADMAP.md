@@ -530,7 +530,16 @@ persists across devices.
 
 ---
 
-### Phase V10.7 — Command palette & global search
+### ✅ Shipped (10.7.0) Phase V10.7 — Command palette & global search
+
+**Shipped in 10.7.0.** `Ctrl`/`⌘`+`K` (or the sidebar's **Search…** box / a mobile search icon) opens
+a fuzzy-search palette across services, Docker containers, Compose projects, and Proxmox guests,
+plus every page in the app (Settings/Help sub-pages included). Results are grouped by type in a
+fixed order, ranked prefix-match first, and deep-link into the same modal the source page would
+open — the Compose project modal gained URL deep-link support (`?connection=…&project=…`) to make
+that last case possible. No new backend surface: it reuses the existing services / Docker- /
+Proxmox-connections queries, fetching the Docker/Proxmox side lazily on first open rather than
+eagerly at boot.
 
 **Complexity:** Low–Medium
 **Value:** The product now spans many pages and entity types (services, Docker

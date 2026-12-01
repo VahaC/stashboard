@@ -139,6 +139,8 @@ public abstract class WebResourcesControllerTestBase : IAsyncLifetime
         await _dbContext.Tags.ExecuteDeleteAsync();
         await _dbContext.Categories.ExecuteDeleteAsync();
         await _dbContext.Users.ExecuteDeleteAsync();
+        // V10.1 — reset the health-check settings singleton so the retention default (90) is not a previous test's value.
+        await _dbContext.HealthCheckSettings.ExecuteDeleteAsync();
     }
 
     // ── Connection string
